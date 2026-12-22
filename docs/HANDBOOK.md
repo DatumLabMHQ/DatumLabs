@@ -134,6 +134,7 @@ Commit → it ships. It's your repo — no review, no waiting on anyone.
 - **No report gate:** reports are fully open. Newsletter sign-ups come from the form on `/research` and the podcast page.
 - **Footer newsletter:** email signup → same Beehiiv list.
 - Sign-ups hit the shared Datum Labs Beehiiv publication.
+- **Dashboard sign-ins:** the Datum dashboards send their sign-in form to `/api/gate` on this site, which saves to the same list. No page here uses it, but do not remove it: the dashboards lock new visitors out without it.
 
 ---
 
