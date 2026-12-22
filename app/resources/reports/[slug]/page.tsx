@@ -1,11 +1,9 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { compileMDX } from "next-mdx-remote/rsc"
-import remarkGfm from "remark-gfm"
 
 import { ArticleShell } from "@/components/onepager/article-shell"
 import { mdxComponents } from "@/components/mdx/mdx-components"
-import { getAllReports, getReportMeta, getReportSlugs, getReportSource } from "@/lib/reports"
+import { getAllReports, getReportBody, getReportMeta, getReportSlugs, getReportSource } from "@/lib/reports"
 
 export const dynamicParams = false
 
@@ -45,19 +43,8 @@ export default async function ReportPage({ params }: { params: Promise<{ slug: s
   const src = getReportSource(slug)
   if (!src) notFound()
   const { meta } = src
-  const { content } = await compileMDX({
-    source: src.content,
-    components: mdxComponents,
-    // Reports are first-party MDX committed to this repo (trusted authors), so we
-    // allow expression attributes — `blockJS: true` (next-mdx-remote's default)
-    // strips every `{...}` prop, which silently emptied all <Chart> data/series.
-    // `blockDangerousJS` stays on: eval/Function/process/etc. are still blocked.
-    options: {
-      parseFrontmatter: false,
-      blockJS: false,
-      mdxOptions: { remarkPlugins: [remarkGfm] },
-    },
-  })
+  const Body = await getReportBody(slug)
+  if (!Body) notFound()
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -90,7 +77,7 @@ export default async function ReportPage({ params }: { params: Promise<{ slug: s
   const body = (
     <>
       {downloadCta}
-      <div className="report-body">{content}</div>
+      <div className="report-body"><Body components={mdxComponents} /></div>
     </>
   )
 

@@ -8,8 +8,8 @@ Everything you need to run, publish to, and maintain the Datum Labs site.
 
 - **Live site:** https://www.datumlab.xyz  (the bare `datumlab.xyz` redirects to `www`)
 - **Repo:** https://github.com/Olusegun-Aborode/DatumLabs
-- **Stack:** Next.js 15 (App Router), React 19, Tailwind v4, deployed on Vercel.
-- **How it deploys:** **push to `main` → Vercel auto-builds and deploys (~90 seconds).** That's the deploy path — don't use the `vercel` CLI (it's currently signed into a different account and will fail). Just commit + push.
+- **Stack:** Next.js 15 (App Router, built with vinext), React 19, Tailwind v4, on Cloudflare Workers (Datum Labs account).
+- **How it deploys:** push to `main` and GitHub Actions builds and publishes it in a few minutes. The Actions tab shows the run; if it fails, the site keeps its last good version.
 
 ---
 
@@ -25,8 +25,7 @@ You need a `.env.local` (ask for the current one) with:
 ```
 NEXT_PUBLIC_SANITY_PROJECT_ID=suz3kpgy
 NEXT_PUBLIC_SANITY_DATASET=production
-BEEHIIV_API_KEY=...
-BEEHIIV_PUBLICATION_ID=pub_689a0650-1d71-4f0d-a426-03f81425b37a
+ONCHAINSUITE_SECRET_KEY=sk_live_...
 DEMO_CONTENT=1        # local only — shows sample content so pages aren't empty
 ```
 
@@ -129,12 +128,12 @@ Commit → it ships. It's your repo — no review, no waiting on anyone.
 
 ---
 
-## 6. Newsletter (Beehiiv)
+## 6. Sign-ups (OnchainSuite)
 
-- **No report gate:** reports are fully open. Newsletter sign-ups come from the form on `/research` and the podcast page.
-- **Footer newsletter:** email signup → same Beehiiv list.
-- Sign-ups hit the shared Datum Labs Beehiiv publication.
-- **Dashboard sign-ins:** the Datum dashboards send their sign-in form to `/api/gate` on this site, which saves to the same list. No page here uses it, but do not remove it: the dashboards lock new visitors out without it.
+- **No report gate:** reports are fully open.
+- **Newsletter forms** on `/research`, the podcast pages and `/live-dashboards` each add to their own OnchainSuite list: Research Page Funnel, Podcast Page Funnel, Dashboard Page Funnel. The footer form only tags the contact.
+- **Dashboard sign-ins:** the Datum dashboards send their sign-in form to `/api/gate` on this site, which adds to the list Dashboard Sign-ins. No page here uses it, but do not remove it: the dashboards lock new visitors out without it.
+- The key, `ONCHAINSUITE_SECRET_KEY`, is a secret on the Cloudflare Worker.
 
 ---
 
@@ -184,7 +183,7 @@ app/
   products/ about/ contact/ privacy/ terms/     Standalone pages
   resources/                   Resources hub, blog (Sanity), reports (MDX), podcast
   resources/reports/[slug]/    Renders MDX reports
-  api/{subscribe,latest-research}               Beehiiv + homepage strip
+  api/{subscribe,latest-research}               OnchainSuite + homepage strip
   globals.css  ds-v2.css       Design system
 content/reports/*.mdx          ← REPORTS (author here)
 components/

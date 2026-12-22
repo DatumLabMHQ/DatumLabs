@@ -2,7 +2,7 @@
 
 The Datum Labs marketing site: **https://www.datumlab.xyz**
 
-Next.js 15 (App Router) · React 19 · Tailwind v4 · Sanity (blog) · MDX (reports) · Vercel.
+Next.js 15 (App Router, built with vinext) · React 19 · Tailwind v4 · Sanity (blog) · MDX (reports) · Cloudflare Workers.
 
 ## How to publish
 
@@ -11,7 +11,7 @@ Next.js 15 (App Router) · React 19 · Tailwind v4 · Sanity (blog) · MDX (repo
 
 ## Deploy
 
-`git push origin main` → Vercel auto-deploys (~90s). **Do not use the `vercel` CLI.**
+`git push origin main` → GitHub Actions publishes to Cloudflare in a few minutes. Do not deploy from a laptop.
 
 ## Docs
 

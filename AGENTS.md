@@ -2,7 +2,7 @@
 
 This is the **Datum Labs marketing site** (Next.js 15 App Router, React 19, Tailwind v4), live at **https://www.datumlab.xyz**. It is NOT a v0 project and NOT an Aave dashboard — ignore anything suggesting otherwise.
 
-**Deploy rule (memorize this):** `git push origin main` → Vercel auto-builds → live in ~90 seconds. That is the ONLY deploy path. Never run `vercel` CLI (it is logged into the wrong account and will fail).
+**Deploy rule (memorize this):** `git push origin main` → GitHub Actions builds and publishes to Cloudflare (Datum Labs account), live in a few minutes. Watch it in the repo's Actions tab: if the run fails, the site keeps its last good version. Do not deploy from a laptop.
 
 ---
 
@@ -121,7 +121,7 @@ pnpm dev
 
 Open `http://localhost:3000/resources/reports/<slug>`.
 
-**GOTCHA:** if the dev server was already running when you created a NEW report file, the page 404s — the route builds its slug list at compile time (`dynamicParams = false`). **Restart the dev server** and it will appear. Production is unaffected (Vercel builds fresh on every push). Edits to an existing report hot-reload normally.
+**GOTCHA:** if the dev server was already running when you created a NEW report file, the page 404s — the list of reports is taken in when the site is built (`lib/reports.ts`). **Restart the dev server** and it will appear. Production is unaffected (every push builds fresh). Edits to an existing report hot-reload normally.
 
 Check: charts draw, tables render as tables (not raw `|` pipes), KPIs sit on one row.
 
@@ -177,10 +177,14 @@ components/mdx/
   mdx-components.tsx             MDX component registry (Callout, KPIGrid, KPI, Figure, Chart)
   report-components/chart.tsx    The recharts Chart
 lib/reports.ts                   Reads/parses report frontmatter
-app/resources/reports/[slug]/    Renders a report (compileMDX + JSON-LD)
+app/resources/reports/[slug]/    Renders a report (compiled at build time) + JSON-LD
 app/research/                    Research index (merges Sanity posts + MDX reports)
 app/page.tsx + components/onepager/  One-pager homepage, nav, podcast + research styling
 app/api/latest-research/         Feeds the homepage research strip (also merged)
+lib/onchainsuite.ts              Sends every sign-up to OnchainSuite
+app/api/gate/                    Dashboard sign-ins (the Datum dashboards call it) -> OnchainSuite list "Dashboard Sign-ins"
+vite.config.ts                   Build: vinext (Next.js on Vite) + the MDX report compiler
+cloudflare.config.ts             The Worker: name, account, image service
 app/api/subscribe/               Email capture -> OnchainSuite events API; source research|podcast|dashboards picks the funnel list
 app/page.tsx                     Homepage
 app/globals.css, app/ds-v2.css   Design system (brand accent #4A6CF7)
@@ -195,8 +199,9 @@ docs/HANDBOOK.md                 Human-facing team handbook (superset of this fi
 
 ## Hard constraints — do not "fix" these
 
-- **React stays `19.2.0`** and **next-sanity stays v11 / sanity v5**. Bumping React duplicates it in pnpm and breaks `/studio` (remount flicker); sanity v6+/next-sanity v13+ require Next 16. Do not upgrade without upgrading Next itself.
-- `compileMDX` in `app/resources/reports/[slug]/page.tsx` sets **`blockJS: false`** deliberately — reports are first-party trusted content, and the default (`blockJS: true`) silently strips every `{...}` prop, which empties all `<Chart>` data. Do not re-enable it. `remark-gfm` there is what makes tables work — keep it.
+- **The site runs on Cloudflare Workers through vinext**, which needs React 19.3.1 or newer. Keep one copy of React in `pnpm-lock.yaml`: a second one breaks `/studio`. Sanity is v3 with next-sanity v9.
+- **Reports compile at build time** (`reportsMdx` in `vite.config.ts`), because Workers cannot read files or run code made at request time. Do not go back to `fs` or `next-mdx-remote`. `remark-gfm` there is what makes tables work, so keep it.
+- **`/studio` loads in the browser only** (`studio-loader.tsx`). Rendering it on the Worker fails.
 - The Chart component measures width with a ResizeObserver and passes recharts an explicit pixel width. Do not "simplify" it back to `<ResponsiveContainer>` — that renders 0-width (blank) charts in this layout.
 - `next.config.mjs`: keep `outputFileTracingIncludes` (ships `content/` to serverless — without it reports 404 in prod) and the apex→www redirect.
 - Canonical domain is `https://www.datumlab.xyz` (with www, no "s" in datumlab).

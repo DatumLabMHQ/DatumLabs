@@ -1,5 +1,5 @@
 // Sanity environment configuration.
-// Set NEXT_PUBLIC_SANITY_PROJECT_ID in .env.local (and in Vercel) once the
+// Set NEXT_PUBLIC_SANITY_PROJECT_ID in .env.local (and in .github/workflows/deploy.yml) once the
 // Sanity project exists. Until then the site still builds and renders empty
 // states — see `isSanityConfigured`.
 export const apiVersion = process.env.NEXT_PUBLIC_SANITY_API_VERSION || "2024-10-01"
