@@ -2,7 +2,7 @@
 
 This is the **Datum Labs marketing site** (Next.js 15 App Router, React 19, Tailwind v4), live at **https://www.datumlab.xyz**. It is NOT a v0 project and NOT an Aave dashboard — ignore anything suggesting otherwise.
 
-**Deploy rule (memorize this):** pushing to `main` does NOT publish the site yet. Whoever is signed in to the Datum Labs Cloudflare account publishes it with `pnpm run deploy`, from an up-to-date `main`. Automatic publishing (Cloudflare Workers Builds) is still to be connected.
+**Deploy rule (memorize this):** pushing to `main` publishes the site. Cloudflare (Workers Builds, Datum Labs account) builds the latest `main` and publishes it within a few minutes. If a build fails, the live site stays as it was; see the build log in Cloudflare under the `datumlabs-website` Worker. Pushes to other branches do not publish.
 
 ---
 
@@ -133,9 +133,9 @@ git commit -m "Publish <report title>"
 git push origin main
 ```
 
-Then ask for the site to be published (see "Deploy rule" at the top) and verify: `https://www.datumlab.xyz/resources/reports/<slug>` loads, and the report shows in `https://www.datumlab.xyz/research`.
+A few minutes later verify: `https://www.datumlab.xyz/resources/reports/<slug>` loads, and the report shows in `https://www.datumlab.xyz/research`.
 
-To unpublish: `git rm` the file, commit, push, and have the site published again.
+To unpublish: `git rm` the file, commit, push.
 
 ---
 

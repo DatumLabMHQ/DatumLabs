@@ -1,5 +1,5 @@
 name: check
-# Every pull request and push to main: typecheck and build. This does not publish the site; see "Deploy
+# Every pull request and push to main: typecheck and build. Cloudflare publishes the site; see "Deploy
 # rule" in AGENTS.md.
 on:
   push:
