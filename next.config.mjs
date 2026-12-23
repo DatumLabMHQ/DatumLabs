@@ -42,16 +42,12 @@ const nextConfig = {
       },
     ];
   },
+  async headers() {
+    return [{ source: '/:path*', headers: [{ key: 'Strict-Transport-Security', value: 'max-age=63072000' }] }];
+  },
   async redirects() {
     return [
-      // Apex (no-www) → www, the canonical host. Matches host exactly so it
-      // never loops on www.datumlab.xyz.
-      {
-        source: '/:path*',
-        has: [{ type: 'host', value: 'datumlab.xyz' }],
-        destination: 'https://www.datumlab.xyz/:path*',
-        permanent: true,
-      },
+      // http → https and apex → www are in middleware.ts.
       // The research index moved to /research; article and report URLs
       // under /resources/* are unchanged.
       { source: '/resources', destination: '/research', permanent: false },

@@ -9,7 +9,7 @@ Everything you need to run, publish to, and maintain the Datum Labs site.
 - **Live site:** https://www.datumlab.xyz  (the bare `datumlab.xyz` redirects to `www`)
 - **Repo:** https://github.com/Olusegun-Aborode/DatumLabs
 - **Stack:** Next.js 15 (App Router, built with vinext), React 19, Tailwind v4, on Cloudflare Workers (Datum Labs account).
-- **How it deploys:** push to `main` and GitHub Actions builds and publishes it in a few minutes. The Actions tab shows the run; if it fails, the site keeps its last good version.
+- **How it deploys:** pushing to `main` does not publish it yet. Push, then ask for it to be published: someone signed in to the Datum Labs Cloudflare account runs `pnpm run deploy`. Automatic publishing will follow.
 
 ---
 
@@ -80,7 +80,7 @@ pdf: /reports/your-report.pdf               # optional download — put the file
 Standard markdown: **bold**, _italic_, lists, tables, `code`, > blockquotes, images.
 ```
 
-Commit → it deploys and appears at `/resources/reports/<slug>`.
+Commit, push and ask for the site to be published. It then appears at `/resources/reports/<slug>`.
 
 ### Built-in components (no code, just use them)
 
@@ -122,7 +122,7 @@ Commit → it deploys and appears at `/resources/reports/<slug>`.
 2. In `components/mdx/mdx-components.tsx`: `import` it and add it to the `mdxComponents` object.
 3. Use it in any report MDX: `<MyWidget ... />`.
 
-Commit → it ships. It's your repo — no review, no waiting on anyone.
+Commit and push, then ask for the site to be published.
 
 *(The reports authoring guide also lives in the repo at `content/reports/README.md`.)*
 
@@ -203,4 +203,4 @@ lib/reports.ts                 Reads the MDX reports
 3. Commit + push to `main`.
 4. Wait ~90s → it's live. Check the page + that it shows in `/resources`.
 
-That's it — you have full autonomy over reports (MDX + your own components) and blog (Sanity Studio), and everything deploys on push.
+That's it — you have full autonomy over reports (MDX + your own components) and blog (Sanity Studio). Blog posts go live from the Studio at once; reports go live when the site is next published.

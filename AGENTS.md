@@ -2,7 +2,7 @@
 
 This is the **Datum Labs marketing site** (Next.js 15 App Router, React 19, Tailwind v4), live at **https://www.datumlab.xyz**. It is NOT a v0 project and NOT an Aave dashboard — ignore anything suggesting otherwise.
 
-**Deploy rule (memorize this):** `git push origin main` → GitHub Actions builds and publishes to Cloudflare (Datum Labs account), live in a few minutes. Watch it in the repo's Actions tab: if the run fails, the site keeps its last good version. Do not deploy from a laptop.
+**Deploy rule (memorize this):** pushing to `main` does NOT publish the site yet. Whoever is signed in to the Datum Labs Cloudflare account publishes it with `pnpm run deploy`, from an up-to-date `main`. Automatic publishing (Cloudflare Workers Builds) is still to be connected.
 
 ---
 
@@ -110,7 +110,7 @@ Image file must exist in `public/images/`.
 
 1. Create it in `components/mdx/report-components/` (add `"use client"` at the top if interactive).
 2. Import + register it in the `mdxComponents` object in `components/mdx/mdx-components.tsx` (2 lines).
-3. Use it in any report. Commit — it ships with the report.
+3. Use it in any report. Commit it with the report.
 
 ### Step 4 — verify locally (recommended, not required)
 
@@ -133,9 +133,9 @@ git commit -m "Publish <report title>"
 git push origin main
 ```
 
-~90s later verify: `https://www.datumlab.xyz/resources/reports/<slug>` loads, and the report shows in `https://www.datumlab.xyz/research`.
+Then ask for the site to be published (see "Deploy rule" at the top) and verify: `https://www.datumlab.xyz/resources/reports/<slug>` loads, and the report shows in `https://www.datumlab.xyz/research`.
 
-To unpublish: `git rm` the file, commit, push.
+To unpublish: `git rm` the file, commit, push, and have the site published again.
 
 ---
 
@@ -203,5 +203,5 @@ docs/HANDBOOK.md                 Human-facing team handbook (superset of this fi
 - **Reports compile at build time** (`reportsMdx` in `vite.config.ts`), because Workers cannot read files or run code made at request time. Do not go back to `fs` or `next-mdx-remote`. `remark-gfm` there is what makes tables work, so keep it.
 - **`/studio` loads in the browser only** (`studio-loader.tsx`). Rendering it on the Worker fails.
 - The Chart component measures width with a ResizeObserver and passes recharts an explicit pixel width. Do not "simplify" it back to `<ResponsiveContainer>` — that renders 0-width (blank) charts in this layout.
-- `next.config.mjs`: keep `outputFileTracingIncludes` (ships `content/` to serverless — without it reports 404 in prod) and the apex→www redirect.
+- `middleware.ts`: keep the http→https and apex→www redirects.
 - Canonical domain is `https://www.datumlab.xyz` (with www, no "s" in datumlab).

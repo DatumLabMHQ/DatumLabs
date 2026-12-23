@@ -1,4 +1,4 @@
-import { bindings, defineConfig, defineWorker } from "cf/config"
+import { bindings, defineConfig, defineWorker, triggers } from "cf/config"
 import { createWorkersCacheConfig } from "@vinext/cloudflare/cache/config"
 
 const cache = await createWorkersCacheConfig()
@@ -18,6 +18,12 @@ export default defineConfig({
       // Only this site's own files skip the Worker. /sparklend/_next/static/* must reach it, to be passed on to that dashboard.
       runWorkerFirst: ["/*", "!/_next/static/*"],
     },
+    // The site's addresses. Their DNS records still name Vercel, but with the proxy on, Cloudflare sends
+    // every request here. Turning the proxy off on both records sends visitors back to Vercel.
+    triggers: [
+      triggers.fetch({ pattern: "www.datumlab.xyz/*", zone: "datumlab.xyz" }),
+      triggers.fetch({ pattern: "datumlab.xyz/*", zone: "datumlab.xyz" }),
+    ],
     env: {
       ...cache.env,
       ASSETS: bindings.assets(),

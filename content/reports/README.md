@@ -1,6 +1,6 @@
 # Datum Labs Reports — authoring guide
 
-Reports are **MDX files in this folder**. Add a file → commit → it deploys (~90s) and
+Reports are **MDX files in this folder**. Add a file → commit and push → once the site is published it
 appears at `/resources/reports/<slug>`, in the `/resources` browser, the homepage
 research strip, and the sitemap automatically. You have full control — no one else
 in the loop.
@@ -74,4 +74,4 @@ If you need something the built-ins don't cover:
    `mdxComponents` object.
 3. Use it in any report: `<MyWidget ... />`.
 
-Commit and it ships. You don't need to ask anyone.
+Commit and push, then ask for the site to be published.

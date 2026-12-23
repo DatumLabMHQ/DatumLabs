@@ -11,7 +11,7 @@ Next.js 15 (App Router, built with vinext) · React 19 · Tailwind v4 · Sanity 
 
 ## Deploy
 
-`git push origin main` → GitHub Actions publishes to Cloudflare in a few minutes. Do not deploy from a laptop.
+Pushing to `main` does not publish the site yet. Someone signed in to the Datum Labs Cloudflare account runs `pnpm run deploy` from an up-to-date `main`.
 
 ## Docs
 
