@@ -2,7 +2,6 @@ import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { Geist, Geist_Mono, Source_Serif_4 } from "next/font/google"
 import Script from "next/script"
-import { ConditionalAnalytics } from "@/components/conditional-analytics"
 import "./globals.css"
 
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" })
@@ -111,7 +110,6 @@ export default function RootLayout({
       <body className="font-sans antialiased dl">
         <a href="#main" className="skip-link">Skip to content</a>
         {children}
-        <ConditionalAnalytics />
       </body>
     </html>
   )

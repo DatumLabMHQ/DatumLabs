@@ -1,13 +1,21 @@
-import fs from "node:fs"
-import path from "node:path"
+import type { ComponentType } from "react"
 import matter from "gray-matter"
 
 /**
  * Repo-hosted MDX reports. Reports are authored as .mdx files in
  * content/reports/ (full component support) — distinct from the blog, which
  * stays in Sanity. Drop a new .mdx file in that folder and it publishes.
+ *
+ * Cloudflare Workers have no disk and do not run code made at request time, so both
+ * the text and the compiled page of every report are taken in when the site is built
+ * (the reportsMdx plugin in vite.config.ts does the compiling).
  */
-export const REPORTS_DIR = path.join(process.cwd(), "content", "reports")
+const SOURCES = import.meta.glob("../content/reports/*.mdx", { query: "?raw", import: "default", eager: true }) as Record<string, string>
+const PAGES = import.meta.glob("../content/reports/*.mdx", { import: "default" }) as Record<string, () => Promise<ReportBody>>
+const file = (slug: string) => `../content/reports/${slug}.mdx`
+
+/** A compiled report. `components` maps the tags used in the MDX to React components. */
+export type ReportBody = ComponentType<{ components?: Record<string, unknown> }>
 
 export type ReportMeta = {
   slug: string
@@ -23,28 +31,19 @@ export type ReportMeta = {
   publishedAt: string
 }
 
-function ensureDir(): boolean {
-  try {
-    return fs.existsSync(REPORTS_DIR)
-  } catch {
-    return false
-  }
+export function getReportSlugs(): string[] {
+  return Object.keys(SOURCES).map((f) => f.split("/").pop()!.replace(/\.mdx$/, ""))
 }
 
-export function getReportSlugs(): string[] {
-  if (!ensureDir()) return []
-  return fs
-    .readdirSync(REPORTS_DIR)
-    .filter((f) => f.endsWith(".mdx"))
-    .map((f) => f.replace(/\.mdx$/, ""))
+/** The compiled page of one report. */
+export async function getReportBody(slug: string): Promise<ReportBody | null> {
+  return Object.hasOwn(PAGES, file(slug)) ? PAGES[file(slug)]() : null
 }
 
 /** Raw MDX source + parsed frontmatter for a single report. */
 export function getReportSource(slug: string): { meta: ReportMeta; content: string } | null {
-  const file = path.join(REPORTS_DIR, `${slug}.mdx`)
-  if (!ensureDir() || !fs.existsSync(file)) return null
-  const raw = fs.readFileSync(file, "utf8")
-  const { data, content } = matter(raw)
+  if (!Object.hasOwn(SOURCES, file(slug))) return null
+  const { data, content } = matter(SOURCES[file(slug)])
   return { meta: normalize(slug, data), content }
 }
 

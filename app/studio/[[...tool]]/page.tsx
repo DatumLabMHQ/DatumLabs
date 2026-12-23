@@ -1,18 +1,16 @@
 /**
- * Embedded Sanity Studio at /studio.
- * Uses next-sanity's official metadata + viewport (the viewport export
- * overrides the site-wide zoom lock from app/layout.tsx, which otherwise
- * makes the Studio flicker/jump in Chrome). Indexing is already blocked via
- * robots.ts disallowing /studio.
+ * Embedded Sanity Studio at /studio. It runs only in the browser: rendering it on a Cloudflare Worker
+ * fails, because it does work while loading that Workers do not allow. The viewport matches next-sanity's
+ * own, overriding the site-wide zoom lock in app/layout.tsx, which makes the Studio flicker in Chrome.
+ * robots.ts keeps /studio out of search.
  */
-import { NextStudio } from "next-sanity/studio"
+import type { Metadata, Viewport } from "next"
 
-import config from "../../../sanity.config"
+import { StudioLoader } from "./studio-loader"
 
-export const dynamic = "force-static"
-
-export { metadata, viewport } from "next-sanity/studio"
+export const metadata: Metadata = { title: "Studio", referrer: "same-origin", robots: "noindex" }
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" }
 
 export default function StudioPage() {
-  return <NextStudio config={config} />
+  return <StudioLoader />
 }

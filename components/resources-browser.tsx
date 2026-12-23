@@ -34,7 +34,7 @@ function imgUrl(image: unknown, w: number, h: number) {
   // MDX report covers are plain public paths (e.g. "/images/foo.png"); use as-is.
   // Sanity images are objects/refs and go through the CDN URL builder.
   if (typeof image === "string") return image
-  return urlFor(image).width(w).height(h).fit("crop").auto("format").url()
+  return urlFor(image as Parameters<typeof urlFor>[0]).width(w).height(h).fit("crop").auto("format").url()
 }
 
 function Tag({ children, muted = false }: { children: React.ReactNode; muted?: boolean }) {

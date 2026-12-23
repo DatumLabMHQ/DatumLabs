@@ -1,46 +1,38 @@
 import { NextResponse } from "next/server"
 
+import { readEmail, sendSignUp } from "@/lib/onchainsuite"
+
 export const dynamic = "force-dynamic"
 
-// Subscribes an email to the Datum Labs Beehiiv publication.
-// Credentials live in BEEHIIV_API_KEY / BEEHIIV_PUBLICATION_ID (server-only env).
+// The website's newsletter forms -> OnchainSuite, on the list for the page they came from. The list
+// a form may add to is decided here, never by the client. A welcome sequence can start from each list.
+const LISTS = {
+  research: "Research Page Funnel",
+  podcast: "Podcast Page Funnel",
+  dashboards: "Dashboard Page Funnel",
+} as const
+type Source = keyof typeof LISTS
+
+const isSource = (s: unknown): s is Source => typeof s === "string" && Object.hasOwn(LISTS, s)
+
 export async function POST(request: Request) {
-  try {
-    const { email } = await request.json()
+  const body = await request.json().catch(() => null)
+  const email = readEmail(body?.email)
+  if (!email) return NextResponse.json({ error: "A valid email is required" }, { status: 400 })
 
-    if (!email || typeof email !== "string" || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-      return NextResponse.json({ error: "A valid email is required" }, { status: 400 })
-    }
-
-    const publicationId = process.env.BEEHIIV_PUBLICATION_ID
-    const apiKey = process.env.BEEHIIV_API_KEY
-    if (!publicationId || !apiKey) {
-      return NextResponse.json({ error: "Newsletter is not configured" }, { status: 503 })
-    }
-
-    const response = await fetch(`https://api.beehiiv.com/v2/publications/${publicationId}/subscriptions`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        email,
-        reactivate_existing: true,
-        send_welcome_email: true,
-        utm_source: "datumlabs-website",
-      }),
-    })
-
-    if (!response.ok) {
-      const details = await response.json().catch(() => ({}))
-      console.error("Beehiiv subscribe failed:", details)
-      return NextResponse.json({ error: "Failed to subscribe" }, { status: response.status })
-    }
-
-    return NextResponse.json({ ok: true })
-  } catch (error) {
-    console.error("Failed to subscribe:", error)
-    return NextResponse.json({ error: "Failed to subscribe" }, { status: 500 })
-  }
+  // The footer form sends no source: those contacts are tagged but join no funnel list.
+  const from: unknown = body.source
+  const source = isSource(from) ? from : undefined
+  const tag = source ? `website-${source}` : "website-footer"
+  const result = await sendSignUp({
+    event: "website_signup",
+    email,
+    attributes: { signup_source: source ?? "website-footer" },
+    payload: { source: source ?? "website-footer", page: typeof body.page === "string" ? body.page.slice(0, 200) : undefined },
+    tags: ["website", tag],
+    list: source && LISTS[source],
+  })
+  if (result === "ok") return NextResponse.json({ ok: true })
+  if (result === "not-configured") return NextResponse.json({ error: "Newsletter is not configured" }, { status: 503 })
+  return NextResponse.json({ error: "Failed to subscribe" }, { status: 502 })
 }

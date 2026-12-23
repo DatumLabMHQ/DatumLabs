@@ -41,7 +41,7 @@ export default function PrivacyPage() {
               <li>To send research, reports, and updates you requested (you can unsubscribe anytime).</li>
               <li>To respond to enquiries and improve the site.</li>
             </ul>
-            <p>We do not sell your personal information. Email is processed by our newsletter provider (Beehiiv); analytics by our hosting provider (Vercel).</p>
+            <p>We do not sell your personal information. Email is processed by our newsletter provider (OnchainSuite); analytics by Google Analytics. The site is hosted by Cloudflare.</p>
 
             <h2>Your choices</h2>
             <p>You can unsubscribe from any email using the link in the footer of that email, or request deletion of your details by writing to <a href="mailto:hello@datumlab.xyz">hello@datumlab.xyz</a>.</p>
