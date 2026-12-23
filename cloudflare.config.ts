@@ -15,7 +15,8 @@ export default defineConfig({
     assets: {
       htmlHandling: "none",
       notFoundHandling: "none",
-      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+      // Only this site's own files skip the Worker. /sparklend/_next/static/* must reach it, to be passed on to that dashboard.
+      runWorkerFirst: ["/*", "!/_next/static/*"],
     },
     env: {
       ...cache.env,

@@ -22,8 +22,25 @@ function reportsMdx(): Plugin {
   }
 }
 
+// The Sanity editor only ever runs in the browser (app/studio), so its code is left out of the server
+// build. It is more than half the Worker's size, and Workers on Cloudflare's free plan are limited to 3 MB.
+function studioInBrowserOnly(): Plugin {
+  const empty = "\0studio-on-server"
+  return {
+    name: "studio-in-browser-only",
+    enforce: "pre",
+    resolveId(source) {
+      return this.environment.name !== "client" && source === "./studio-app" ? empty : null
+    },
+    load(id) {
+      return id === empty ? "export default function Studio() { return null }" : null
+    },
+  }
+}
+
 export default defineConfig({
   plugins: [
+    studioInBrowserOnly(),
     reportsMdx(),
     vinext({ cache: { cdn: workersCacheCdnAdapter() }, images: { optimizer: imagesOptimizer() } }),
     cloudflare({ viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] } }),
